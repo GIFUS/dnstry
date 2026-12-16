@@ -1,0 +1,8 @@
+/target
+/dnstry.toml
+/dnstry-report*.json
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

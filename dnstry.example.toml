@@ -1,0 +1,30 @@
+# dnstry configuration
+#
+# All settings are optional. The values below are the defaults.
+
+query = "example.com."
+record_type = "A"
+count = 5
+warmup = 1
+timeout = "2s"
+concurrency = 8
+ip_version = "auto" # auto | ipv4 | ipv6
+# insecure = false
+
+# Supported URI schemes:
+#   udp://HOST[:PORT]
+#   tcp://HOST[:PORT]
+#   tls://HOST[:PORT]#SERVER_NAME   (DNS over TLS)
+#   https://HOST[:PORT]/PATH?ip=IP  (DNS over HTTPS)
+#   quic://HOST[:PORT]#SERVER_NAME  (DNS over QUIC)
+#
+# For DoH, ?ip= pins the connection IP without changing the TLS name.
+# DoQ may be blocked by some networks or firewalls.
+servers = [
+  "udp://1.1.1.1",
+  "tcp://1.1.1.1",
+  "tls://1.1.1.1#one.one.one.one",
+  "https://cloudflare-dns.com/dns-query?ip=1.1.1.1",
+  "https://dns.google/dns-query",
+  "quic://94.140.14.14#dns.adguard-dns.com",
+]
