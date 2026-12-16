@@ -24,6 +24,16 @@ Measure DNS server latency, packet loss, and reliability across standard and enc
   </a>
 </p>
 
+<p>
+  <a href="#installation">Installation</a>
+  ·
+  <a href="#quick-start">Quick start</a>
+  ·
+  <a href="#configuration">Configuration</a>
+  ·
+  <a href="https://github.com/GIFUS/dnstry/releases">Download</a>
+</p>
+
 </div>
 
 ---
