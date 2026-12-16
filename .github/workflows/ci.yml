@@ -5,11 +5,13 @@ on:
   push:
     paths-ignore:
       - '**.md'
+      - '.github/workflows/**'
 
   pull_request:
     paths-ignore:
       - '**.md'
-
+      - '.github/workflows/**'
+      
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
