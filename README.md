@@ -1,8 +1,38 @@
+ <div align="center">
+
 # dnstry
 
-`dnstry` is a cross-platform command-line tool for checking DNS server
-availability and measuring response latency. It supports plain DNS and all
-common encrypted DNS transports:
+A cross-platform DNS benchmarking and availability checker.
+
+Measure DNS server latency, packet loss, and reliability across standard and encrypted DNS protocols.
+
+<p>
+  <img src="https://img.shields.io/badge/language-Rust-CE422B?style=for-the-badge&logo=rust&logoColor=white" alt="Language">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-blue?style=for-the-badge" alt="Platform">
+  <img src="https://img.shields.io/badge/protocols-DNS%20%7C%20DoT%20%7C%20DoH%20%7C%20DoQ-5B5BD6?style=for-the-badge" alt="Protocols">
+</p>
+
+<p>
+  <a href="https://github.com/GIFUS/dnstry/blob/master/LICENSE">
+    <img src="https://img.shields.io/github/license/GIFUS/dnstry?style=flat-square" alt="License">
+  </a>
+  <a href="https://github.com/GIFUS/dnstry/stargazers">
+    <img src="https://img.shields.io/github/stars/GIFUS/dnstry?style=flat-square" alt="Stars">
+  </a>
+  <a href="https://github.com/GIFUS/dnstry/releases">
+    <img src="https://img.shields.io/github/v/release/GIFUS/dnstry?style=flat-square&label=release" alt="Latest Release">
+  </a>
+</p>
+
+</div>
+
+---
+
+## Features
+
+`dnstry` is a cross-platform command-line tool for checking DNS server availability and measuring response latency.
+
+It supports plain DNS and all common encrypted DNS transports:
 
 - DNS over UDP
 - DNS over TCP
@@ -10,13 +40,13 @@ common encrypted DNS transports:
 - DNS over HTTPS (DoH)
 - DNS over QUIC (DoQ)
 
-The tool sends real DNS queries, reports packet loss, and calculates latency
-statistics (`min`, `avg`, `max`, and `p95` in JSON). Results can be printed as a
-table or saved as a JSON report.
+The tool sends real DNS queries, reports packet loss, and calculates latency statistics (`min`, `avg`, `max`, and `p95` in JSON).
+
+Results can be printed as a table or saved as a JSON report.
 
 ## Requirements
 
-- Rust 1.88 or newer
+- Rust
 - Windows, Linux, or macOS
 
 No OpenSSL installation is required; TLS is provided by `rustls`.
@@ -37,7 +67,7 @@ Install from a local checkout:
 cargo install --path .
 ```
 
-## Quick start
+## Quick Start
 
 Create a sample configuration next to the executable:
 
@@ -51,9 +81,7 @@ Run the checks:
 dnstry
 ```
 
-If `dnstry.toml` is not found next to the executable, `dnstry` asks for a
-configuration path when running in an interactive terminal. In non-interactive
-mode it prints instructions instead of waiting for input.
+If `dnstry.toml` is not found next to the executable, `dnstry` asks for a configuration path when running in an interactive terminal. In non-interactive mode it prints instructions instead of waiting for input.
 
 Use an explicit configuration file:
 
@@ -63,9 +91,11 @@ dnstry path/to/dnstry.toml
 
 ## Configuration
 
-The default configuration file is `dnstry.toml` next to the executable. All
-settings are optional except the server list. See
-[`dnstry.example.toml`](dnstry.example.toml) for a complete example.
+The default configuration file is `dnstry.toml` next to the executable. All settings are optional except the server list.
+
+See [`dnstry.example.toml`](dnstry.example.toml) for a complete example.
+
+### Example configuration
 
 ```toml
 query = "example.com."
@@ -111,7 +141,7 @@ servers = [
 | `https://` or `doh://` | DNS over HTTPS | 443 |
 | `quic://` or `doq://` | DNS over QUIC | 853 |
 
-Examples:
+**Examples:**
 
 ```text
 udp://1.1.1.1
@@ -122,20 +152,21 @@ https://cloudflare-dns.com/dns-query?ip=1.1.1.1
 quic://94.140.14.14:853#dns.adguard-dns.com
 ```
 
-Notes:
+**Notes:**
 
 - DoT and DoQ require a TLS server name after `#` when the address is an IP.
 - DoH uses the URL host as the TLS server name.
-- `?ip=` is supported only for DoH and pins the connection IP without changing
-  the TLS server name. Other DoH query parameters are preserved.
+- `?ip=` is supported only for DoH and pins the connection IP without changing the TLS server name. Other DoH query parameters are preserved.
 - Query parameters are not supported for UDP, TCP, DoT, or DoQ URIs.
 - Credentials in server URIs are not supported.
 
-## Command-line usage
+## Command-line Usage
 
 ```text
 dnstry [OPTIONS] [CONFIG] [COMMAND]
 ```
+
+### Options
 
 | Option | Description |
 | --- | --- |
@@ -146,7 +177,7 @@ dnstry [OPTIONS] [CONFIG] [COMMAND]
 | `-h, --help` | Prints help. |
 | `-V, --version` | Prints the version. |
 
-Sort keys:
+### Sort Keys
 
 | Key | Order |
 | --- | --- |
@@ -160,7 +191,7 @@ Sort keys:
 | `endpoint` | Server URI |
 | `config` | Original order from the configuration file |
 
-Examples:
+### Examples
 
 ```sh
 dnstry --query example.org --sort protocol
@@ -169,17 +200,15 @@ dnstry --json
 dnstry --json=reports/result.json
 ```
 
-`--json` writes the report to a file and does not print JSON to standard
-output. The console shows progress and the report path:
+`--json` writes the report to a file and does not print JSON to standard output. The console shows progress and the report path:
 
 ```text
 JSON saved to /work/dnstry-report.json | Reachable: 5/6
 ```
 
-Progress and diagnostics are written to standard error. The final summary and
-table are written to standard output.
+Progress and diagnostics are written to standard error. The final summary and table are written to standard output.
 
-## JSON report
+## JSON Report
 
 The report contains the query settings and one object per server:
 
@@ -218,18 +247,15 @@ The report contains the query settings and one object per server:
 }
 ```
 
-Field notes:
+### Field Notes
 
 - `ip` and `port` identify the DNS server endpoint.
-- `response_ips` contains unique IP addresses from successful DNS `answer`
-  sections.
-- `probe_ips` contains one entry per measured request. Failed requests and
-  responses without `A`/`AAAA` records produce an empty array.
-- `probes_ms` contains latencies for responses only, so it can be shorter than
-  `probe_ips` when requests fail.
+- `response_ips` contains unique IP addresses from successful DNS `answer` sections.
+- `probe_ips` contains one entry per measured request. Failed requests and responses without `A`/`AAAA` records produce an empty array.
+- `probes_ms` contains latencies for responses only, so it can be shorter than `probe_ips` when requests fail.
 - `status` is `ok`, `degraded`, or `fail`.
 
-## Exit codes
+## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
@@ -237,20 +263,16 @@ Field notes:
 | `1` | At least one server was degraded or failed |
 | `2` | Invalid arguments, configuration, or JSON output path |
 
-## Security and limitations
+## Security and Limitations
 
-- TLS certificate verification is enabled by default. Setting `insecure =
-  true` disables verification and should only be used for diagnostics.
-- Hostnames for DoH/DoT/DoQ endpoints are resolved through the system DNS
-  resolver. Use explicit IP addresses or `?ip=` for DoH when bootstrap
-  resolution is undesirable.
-- DoQ is blocked on some networks and firewalls. A failed DoQ check does not
-  necessarily mean the server is down.
-- `dnstry init` writes the configuration next to the executable. That directory
-  may be read-only after a system-wide installation; pass an explicit
-  configuration path in that case.
+- TLS certificate verification is enabled by default. Setting `insecure = true` disables verification and should only be used for diagnostics.
+- Hostnames for DoH/DoT/DoQ endpoints are resolved through the system DNS resolver. Use explicit IP addresses or `?ip=` for DoH when bootstrap resolution is undesirable.
+- DoQ is blocked on some networks and firewalls. A failed DoQ check does not necessarily mean the server is down.
+- `dnstry init` writes the configuration next to the executable. That directory may be read-only after a system-wide installation; pass an explicit configuration path in that case.
 
 ## Development
+
+Run the following commands to validate and build the project:
 
 ```sh
 cargo fmt --check
@@ -259,5 +281,6 @@ cargo test
 cargo build --release --locked
 ```
 
-The GitHub Actions workflow runs formatting, Clippy, tests, and a release build
-on Linux, Windows, and macOS.
+The GitHub Actions workflow runs formatting, Clippy, tests, and a release build on Linux, Windows, and macOS.
+
+---
