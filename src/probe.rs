@@ -16,7 +16,7 @@ use hickory_resolver::net::{DnsError, NetError};
 use hickory_resolver::{Resolver, TlsConfig};
 use indicatif::{ProgressBar, ProgressStyle};
 use serde::Serialize;
-use tokio::sync::Semaphore;
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::task::JoinSet;
 
 use crate::config::CheckOptions;
@@ -161,10 +161,7 @@ pub async fn run(
     for (index, server) in servers.into_iter().enumerate() {
         let semaphore = Arc::clone(&semaphore);
         let options = options.clone();
-        tasks.spawn(async move {
-            let _permit = semaphore.acquire_owned().await.expect("semaphore closed");
-            (index, probe(server, options).await)
-        });
+        tasks.spawn(async move { (index, probe(server, options, semaphore).await) });
     }
 
     let mut results = Vec::new();
@@ -214,8 +211,13 @@ pub async fn run(
     })
 }
 
-async fn probe(server: ServerSpec, options: CheckOptions) -> ServerResult {
+async fn probe(
+    server: ServerSpec,
+    options: CheckOptions,
+    semaphore: Arc<Semaphore>,
+) -> ServerResult {
     let mut result = ServerResult::new(&server);
+    let mut permit = Some(acquire_permit(&semaphore).await);
 
     let ip = match server.resolve(options.ip_version).await {
         Ok(ip) => ip,
@@ -239,9 +241,8 @@ async fn probe(server: ServerSpec, options: CheckOptions) -> ServerResult {
     };
 
     for _ in 0..options.warmup {
-        let started = Instant::now();
-        let outcome = query_once(&resolver, &options).await;
-        result.warmup_ms = Some(elapsed_ms(started));
+        let (outcome, latency) = measured_query(&semaphore, &mut permit, &resolver, &options).await;
+        result.warmup_ms = Some(latency);
 
         if let Err(ProbeError::Transport(err)) = outcome {
             push_unique(&mut result.errors, format!("warmup: {err}"));
@@ -250,9 +251,7 @@ async fn probe(server: ServerSpec, options: CheckOptions) -> ServerResult {
     }
 
     for _ in 0..options.count {
-        let started = Instant::now();
-        let outcome = query_once(&resolver, &options).await;
-        let latency = elapsed_ms(started);
+        let (outcome, latency) = measured_query(&semaphore, &mut permit, &resolver, &options).await;
         result.sent += 1;
 
         match outcome {
@@ -292,6 +291,31 @@ async fn probe(server: ServerSpec, options: CheckOptions) -> ServerResult {
 
     result.finish();
     result
+}
+
+async fn acquire_permit(semaphore: &Arc<Semaphore>) -> OwnedSemaphorePermit {
+    Arc::clone(semaphore)
+        .acquire_owned()
+        .await
+        .expect("semaphore closed")
+}
+
+async fn measured_query(
+    semaphore: &Arc<Semaphore>,
+    permit: &mut Option<OwnedSemaphorePermit>,
+    resolver: &Resolver<TokioRuntimeProvider>,
+    options: &CheckOptions,
+) -> (Result<Vec<IpAddr>, ProbeError>, f64) {
+    if permit.is_none() {
+        *permit = Some(acquire_permit(semaphore).await);
+    }
+
+    let started = Instant::now();
+    let outcome = query_once(resolver, options).await;
+    let latency = elapsed_ms(started);
+    *permit = None;
+
+    (outcome, latency)
 }
 
 async fn query_once(
