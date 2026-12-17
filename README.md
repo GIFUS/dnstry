@@ -112,8 +112,8 @@ query = "example.com."
 record_type = "A"
 count = 5
 warmup = 1
-timeout = "2s"
-concurrency = 8
+timeout = "2s" # per request; also bounds endpoint hostname resolution
+concurrency = 8 # maximum concurrent normal DNS operations
 ip_version = "auto" # auto | ipv4 | ipv6
 # insecure = false
 
@@ -135,11 +135,18 @@ servers = [
 | `record_type` | `A` | DNS record type. `A` and `AAAA` produce response IP addresses. |
 | `count` | `5` | Number of measured requests per server. |
 | `warmup` | `1` | Untimed requests used to establish encrypted connections. |
-| `timeout` | `2s` | Per-request timeout. Supports human-readable values such as `500ms` or `3s`. |
-| `concurrency` | `8` | Number of servers checked in parallel. |
+| `timeout` | `2s` | Per-request timeout and endpoint hostname resolution timeout. Supports human-readable values such as `500ms` or `3s`. |
+| `concurrency` | `8` | Maximum number of concurrent normal DNS operations (endpoint resolution and requests). Retry fan-out uses a separate pool with a total cap of `concurrency × count`. |
 | `ip_version` | `auto` | Address family for endpoint hostname resolution: `auto`, `ipv4`, or `ipv6`. `auto` prefers IPv4. |
 | `insecure` | `false` | Disables TLS certificate verification. Use only for diagnostics. |
 | `servers` | required | List of DNS server URIs. |
+
+Requests for responsive servers run sequentially, preserving normal latency
+and loss measurements. After a transport failure (timeout, connection error,
+or similar), the remaining measured requests for that server run in parallel,
+each with the configured timeout, using a separate retry pool. All attempts
+are still counted in loss, status, and `probe_ips`, while the total number of
+in-flight requests remains bounded by `concurrency × count`.
 
 ### Server URIs
 

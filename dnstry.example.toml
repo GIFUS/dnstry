@@ -6,8 +6,8 @@ query = "example.com."
 record_type = "A"
 count = 5
 warmup = 1
-timeout = "2s"
-concurrency = 8
+timeout = "2s" # per request; also bounds endpoint hostname resolution
+concurrency = 8 # maximum concurrent normal DNS operations
 ip_version = "auto" # auto | ipv4 | ipv6
 # insecure = false
 
