@@ -1,6 +1,6 @@
 [package]
 name = "dnstry"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
 description = "Cross-platform CLI for checking DNS server availability and latency over UDP, TCP, DoT, DoH and DoQ"

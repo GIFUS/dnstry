@@ -272,11 +272,18 @@ The report contains the query settings and one object per server:
 - `probes_ms` contains latencies for responses only, so it can be shorter than `probe_ips` when requests fail.
 - `status` is `ok`, `degraded`, or `fail`.
 
+## Statuses
+
+- `OK` — every measured request returned a successful `NOERROR` lookup.
+- `DEGRADED` — the server responded, but at least one request timed out, failed, or returned an error RCODE; `loss_pct` may still be `0%`.
+- `FAIL` — no valid DNS response: all measured requests timed out or failed at transport/resolve level.
+- `TIMEOUT` — not a status; a request received no response within `timeout`, counted in `loss_pct` and `errors`.
+
 ## Exit Codes
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Every checked server returned `NOERROR` with records |
+| `0` | Every checked server finished with status `OK` |
 | `1` | At least one server was degraded or failed |
 | `2` | Invalid arguments, configuration, or JSON output path |
 
